@@ -70,11 +70,11 @@ button:disabled{opacity:.35;cursor:not-allowed}
 
 <div class="sigblocks">
 <div><div class="sigline" id="sigYou" onclick="openPanel('You')"><span class="sigarea"><span class="small">✍️ Tap here to sign — Service Provider</span></span></div>
-<div class="sigcap"><b>For MindCurator Studio (Owner)</b><br>Name: Merugu Dinesh Kumar<br>Date: <span id="dateYou">—</span><br><span class="small">Time signed: <span id="timeYou">—</span></span></div>
+<div class="sigcap"><b>For MindCurator Studio (Owner)</b><br>Name: Merugu Dinesh Kumar<br>Date: <span id="dateYou">—</span><br><span class="small">Time signed: <span id="timeYou">—</span><br>Device: <span id="devYou">—</span></span></div>
 <div id="panelYou" class="hidden noprint"></div></div>
 
 <div><div class="sigline" id="sigClient" onclick="openPanel('Client')"><span class="sigarea"><span class="small">✍️ Tap here to sign — Client</span></span></div>
-<div class="sigcap"><b>For the Client</b><br>Name: <span id="clientNameLine">as filled above</span><br>Date: <span id="dateClient">—</span><br><span class="small">Time signed: <span id="timeClient">—</span></span></div>
+<div class="sigcap"><b>For the Client</b><br>Name: <span id="clientNameLine">as filled above</span><br>Date: <span id="dateClient">—</span><br><span class="small">Time signed: <span id="timeClient">—</span><br>Device: <span id="devClient">—</span></span></div>
 <div id="panelClient" class="hidden noprint"></div></div>
 </div>
 
@@ -110,10 +110,10 @@ if(bc)bc.onmessage=()=>{S=JSON.parse(localStorage.getItem(KEY));render()};
 window.addEventListener('storage',e=>{if(e.key===KEY){S=JSON.parse(e.newValue);render()}});
 async function sha(str){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function render(){['You','Client'].forEach(p=>{const s=S.sigs[p];const st=document.getElementById('st'+p);const line=document.getElementById('sig'+p);
-if(s){st.textContent=(p=='You'?'Owner':'Client')+' — ✓ Signed '+s.time;st.classList.add('done');line.classList.add('done');line.querySelector('.sigarea').innerHTML=s.kind=='draw'?`<img src="${s.data}" style="max-height:52px">`:`<span class="sigimg">${esc(s.data)}</span>`;document.getElementById('date'+p).textContent=s.date;document.getElementById('time'+p).textContent=s.time}});
+if(s){st.textContent=(p=='You'?'Owner':'Client')+' — ✓ Signed '+s.time;st.classList.add('done');line.classList.add('done');line.querySelector('.sigarea').innerHTML=s.kind=='draw'?`<img src="${s.data}" style="max-height:52px">`:`<span class="sigimg">${esc(s.data)}</span>`;document.getElementById('date'+p).textContent=s.date;document.getElementById('time'+p).textContent=s.time;if(s.device)document.getElementById('dev'+p).textContent=s.device}});
 const both=S.sigs.You&&S.sigs.Client;document.getElementById('btnExport').disabled=!both;
 if(both&&S.hash){const seal=document.getElementById('seal');seal.className='sealbox';seal.innerHTML='🔒 <b>AGREEMENT EXECUTED</b> — Signed by both Parties in live session '+S.code+'<br><span style="font-size:12px">SHA-256 seal: '+S.hash.slice(0,32)+'…</span>';
-const pr=document.getElementById('proof');pr.classList.remove('hidden');pr.innerHTML='<b>Audit trail</b><div class="hash">'+S.audit.map(a=>esc(a.event)+' — '+esc(a.name)+' ('+esc(a.email)+') · '+a.time).join('<br>')+'<br>SHA-256: '+S.hash+'</div>'}}
+const pr=document.getElementById('proof');pr.classList.remove('hidden');pr.innerHTML='<b>Audit trail — who signed, when, and from which device</b><div class="hash">'+S.audit.map(a=>esc(a.event)+' — '+esc(a.name)+' ('+esc(a.email)+') · '+a.time+(a.device?' · Device: '+esc(a.device):'')).join('<br>')+'<br>SHA-256: '+S.hash+'</div>'}}
 let curParty=null,sigMode='type';
 function openPanel(p){if(S.sigs[p])return;curParty=p;sigMode='type';['You','Client'].forEach(x=>document.getElementById('panel'+x).classList.add('hidden'));
 const m=document.getElementById('panel'+p);m.classList.remove('hidden');
@@ -131,8 +131,9 @@ let drawing=false;function initPad(){const c=document.getElementById('pad');if(!
 function clearPad(){const c=document.getElementById('pad');c.getContext('2d').clearRect(0,0,c.width,c.height)}
 async function doSign(){const name=document.getElementById('sg_name').value.trim();const email=document.getElementById('sg_email').value.trim();if(!name)return alert('Enter full name');
 let data,kind;if(sigMode=='type'){data=document.getElementById('sg_typed').value.trim()||name;kind='type'}else{data=document.getElementById('pad').toDataURL();kind='draw'}
-const now=new Date();S.sigs[curParty]={kind,data,by:name,date:now.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}),time:now.toLocaleTimeString('en-IN')};
-S.audit.push({event:'Signed live ('+kind+') as '+curParty,name,email,time:now.toLocaleString('en-IN')});
+const now=new Date();const ua=navigator.userAgent;const devType=/Android/i.test(ua)?'Android phone':/iPhone/i.test(ua)?'iPhone':/iPad/i.test(ua)?'iPad':/Windows/i.test(ua)?'Windows PC':/Mac/i.test(ua)?'Mac':'Device';const devBrowser=/Edg\//.test(ua)?'Edge':/Chrome/i.test(ua)?'Chrome':/Firefox/i.test(ua)?'Firefox':/Safari/i.test(ua)?'Safari':'Browser';const device=devType+' · '+devBrowser;
+S.sigs[curParty]={kind,data,by:name,device,date:now.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}),time:now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})};
+S.audit.push({event:'Signed live ('+kind+') as '+curParty,name,email,device,time:now.toLocaleString('en-IN')});
 if(S.sigs.You&&S.sigs.Client){S.hash=await sha(document.getElementById('doc').innerText+JSON.stringify(S.sigs))}
 save();closePanels();render()}
 function exportDoc(){closePanels();window.print()}
