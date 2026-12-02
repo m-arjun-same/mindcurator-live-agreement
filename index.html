@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Agreement — MindCurator Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:linear-gradient(160deg,#0b1d3a 0%,#12294f 55%,#0a1526 100%);color:#e8edf5;min-height:100vh}
+.top{padding:22px 16px 6px;text-align:center}.top .brand{letter-spacing:.35em;font-size:12px;color:#c9a86a;text-transform:uppercase}.top h1{margin:6px 0 2px;font-size:22px}.top p{margin:0;font-size:13px;opacity:.75}
+main{max-width:860px;margin:0 auto;padding:16px}
+.livebar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(201,168,106,.45);border-radius:12px;padding:12px;margin-bottom:14px}
+.dot{width:9px;height:9px;border-radius:50%;background:#22c55e;display:inline-block;animation:pulse 1.4s infinite}@keyframes pulse{50%{opacity:.35}}
+.party{font-size:13px;background:rgba(255,255,255,.08);padding:6px 12px;border-radius:99px}.party.done{background:#14532d;color:#bbf7d0}
+.a4{background:#fdfcf9;color:#1a1a1a;border-radius:4px;padding:52px 54px;box-shadow:0 18px 50px rgba(0,0,0,.45);font-family:Georgia,'Times New Roman',serif;line-height:1.75;font-size:15px}
+@media(max-width:640px){.a4{padding:30px 20px}}
+.a4 h1{font-size:21px;text-align:center;letter-spacing:.12em;margin:0}.rule{border-top:3px double #1a1a1a;margin:12px 0 20px}
+.a4 h3{font-size:15px;margin:20px 0 2px}.a4 p{margin:5px 0;text-align:justify}
+.center{text-align:center!important}.small{font-size:13px;color:#555}
+input.inline{border:0;border-bottom:1px solid #888;background:transparent;font-family:inherit;font-size:15px;padding:1px 4px;min-width:180px;outline:none}
+.sigblocks{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:34px}@media(max-width:640px){.sigblocks{grid-template-columns:1fr}}
+.sigline{border-bottom:1.5px solid #1a1a1a;min-height:58px;display:flex;align-items:flex-end;padding:4px 2px;cursor:pointer}
+.sigline.done{cursor:default}
+.sigimg{font-family:"Brush Script MT","Segoe Script",cursive;font-size:30px;line-height:1}
+.sigcap{font-size:13px;margin-top:6px}
+.signpanel{background:#fff7ed;border:2px solid #c9a86a;border-radius:10px;padding:16px;margin-top:12px;font-family:system-ui,Arial,sans-serif}
+.signpanel input{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;font-size:14px;margin:4px 0 10px}
+canvas#pad{border:1px solid #ccc;border-radius:8px;width:100%;height:170px;touch-action:none;background:#fff}
+button{cursor:pointer;border:1px solid #c9a86a;background:transparent;color:#e8edf5;border-radius:9px;padding:10px 16px;font-size:14px}
+button.gold{background:#c9a86a;color:#0b1d3a;border-color:#c9a86a;font-weight:700}
+button:disabled{opacity:.35;cursor:not-allowed}
+.signpanel button{color:#1a1a1a;border-color:#bbb}.signpanel button.gold{color:#0b1d3a}
+.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button.on{background:#0b1d3a;color:#fff}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:18px 0 6px}
+.hash{font-family:monospace;font-size:11px;word-break:break-all;background:rgba(255,255,255,.07);padding:10px;border-radius:8px}
+.proof{margin-top:14px;font-size:13px}.hidden{display:none}
+.sealbox{border:2px solid #14532d;color:#14532d;border-radius:8px;padding:12px;text-align:center;font-family:system-ui;font-size:14px;margin-top:22px;background:#f0fdf4}
+@media print{
+ body{background:#fff}.top,.livebar,.actions,.noprint,.signpanel{display:none!important}
+ main{padding:0}.a4{box-shadow:none;padding:20px}
+}
+</style></head><body>
+<div class="top"><div class="brand">MindCurator Studio</div><h1>Live Agreement Signing</h1><p>Both parties sign in this live session. Export unlocks only after both have signed.</p></div>
+<main>
+<div class="livebar noprint"><span><span class="dot"></span> <b>LIVE SESSION</b> · <span id="sessCode"></span></span>
+<span class="party" id="stYou">Owner — waiting to sign</span><span class="party" id="stClient">Client — waiting to sign</span></div>
+
+<div class="a4" id="doc">
+<h1>SERVICE AGREEMENT</h1><div class="rule"></div>
+<p class="center small">Agreement No. MC-2026-001</p>
+<p>This Service Agreement (the “<b>Agreement</b>”) is made and entered into on this <span id="today"></span> (the “<b>Effective Date</b>”),</p>
+<p><b>BY AND BETWEEN:</b></p>
+<p><b>MindCurator Studio</b>, a website design and development studio operating from Hyderabad, India (hereinafter referred to as the “<b>Service Provider</b>” or “<b>Owner</b>”),</p>
+<p><b>AND:</b></p>
+<p><input class="inline" id="c_name" placeholder="Client full legal name">, of <input class="inline" id="c_biz" placeholder="Business / Company name"> (hereinafter referred to as the “<b>Client</b>”). Email: <input class="inline" id="c_email" placeholder="client@email.com"> · Phone: <input class="inline" id="c_phone" placeholder="+91"></p>
+<p>The Service Provider and the Client are individually a “Party” and collectively the “Parties”.</p>
+<p><b>WHEREAS</b> the Service Provider is engaged in the business of website design and development, and the Client wishes to engage the Service Provider for such services on the terms set out below, the Parties agree as follows:</p>
+
+<h3>1. Services</h3><p>The Service Provider shall design and develop a website for the Client’s business, comprising the pages, features and scope recorded in the quotation accepted by the Client (the “Services”). Any work outside that scope shall be treated as additional work under Clause 4.</p>
+<h3>2. Term</h3><p>This Agreement begins on the Effective Date and remains in force until the Services are completed and all amounts due are paid, unless terminated earlier under Clause 9.</p>
+<h3>3. Fees and Payment</h3><p>The Client shall pay the fees stated in the accepted quotation as follows: fifty per cent (50%) in advance before work commences, and the balance fifty per cent (50%) on completion, before transfer of the website and go-live on the Client’s domain. Delayed payment may pause the Services and the delivery timeline.</p>
+<h3>4. Revisions and Additional Work</h3><p>The fee includes two (2) rounds of revisions to the delivered design. Further revisions, new pages, or new features shall be quoted and agreed in writing before that work begins.</p>
+<h3>5. Client Obligations</h3><p>The Client shall provide all text, images, logos and other material required for the website in a timely manner, and confirms it holds the rights to use all material it provides. Delivery timelines depend on timely provision of content and feedback.</p>
+<h3>6. Ownership and Intellectual Property</h3><p>Upon receipt of full payment, ownership of the completed website design and its content shall transfer to the Client. Until full payment, all work remains the property of the Service Provider. The Service Provider may display the completed work in its portfolio.</p>
+<h3>7. Confidentiality</h3><p>Each Party shall keep confidential all non-public information received from the other Party in connection with this Agreement and shall use it only for performing this Agreement.</p>
+<h3>8. Support</h3><p>The Service Provider shall provide defect-fix support for seven (7) days from delivery, covering defects in the work as delivered. Enhancements and new work after that period are chargeable.</p>
+<h3>9. Termination</h3><p>Either Party may terminate this Agreement by written notice. If the Client terminates after work has commenced, the advance paid shall be applied to the work completed up to termination and shall not be refundable.</p>
+<h3>10. Limitation of Liability</h3><p>Neither Party shall be liable to the other for any indirect or consequential loss. The Service Provider’s total liability under this Agreement shall not exceed the fees actually paid by the Client under this Agreement.</p>
+<h3>11. Governing Law</h3><p>This Agreement shall be governed by the laws of India. The courts at Hyderabad shall have jurisdiction over any dispute arising under this Agreement.</p>
+<h3>12. Electronic Signature</h3><p>This Agreement may be signed electronically. The Parties agree that electronic signatures on this document are valid and binding under the Information Technology Act, 2000 (Section 3A), and that the electronically signed copy is the original for all purposes.</p>
+
+<p style="margin-top:26px"><b>IN WITNESS WHEREOF</b>, the Parties have signed this Agreement on the Effective Date, in the live signing session recorded below.</p>
+
+<div class="sigblocks">
+<div><div class="sigline" id="sigYou" onclick="openPanel('You')"><span class="sigarea"><span class="small">✍️ Tap here to sign — Service Provider</span></span></div>
+<div class="sigcap"><b>For MindCurator Studio (Owner)</b><br>Name: Merugu Dinesh Kumar<br>Date: <span id="dateYou">—</span><br><span class="small">Time signed: <span id="timeYou">—</span></span></div>
+<div id="panelYou" class="hidden noprint"></div></div>
+
+<div><div class="sigline" id="sigClient" onclick="openPanel('Client')"><span class="sigarea"><span class="small">✍️ Tap here to sign — Client</span></span></div>
+<div class="sigcap"><b>For the Client</b><br>Name: <span id="clientNameLine">as filled above</span><br>Date: <span id="dateClient">—</span><br><span class="small">Time signed: <span id="timeClient">—</span></span></div>
+<div id="panelClient" class="hidden noprint"></div></div>
+</div>
+
+<div id="seal" class="hidden"></div>
+</div>
+
+<div class="actions noprint">
+<button id="btnExport" class="gold" disabled onclick="exportDoc()">⬇ Export / Print Signed Document</button>
+<button onclick="resetAll()">Start New Session</button>
+</div>
+<p class="center noprint" style="font-size:12px;opacity:.65">Export stays locked until BOTH parties sign. The exported / printed copy contains only the agreement — no buttons, no sign panels, no pop-ups.<br>Live sync: open this same link in a second tab/window and signatures appear there instantly as each party signs.</p>
+<div id="proof" class="proof hidden"></div>
+</main>
+<script>
+const KEY='mc_live_agree_v1';
+let S=JSON.parse(localStorage.getItem(KEY)||'null')||{code:'MC-'+Math.random().toString(36).slice(2,7).toUpperCase(),sigs:{},audit:[]};
+const bc=('BroadcastChannel' in window)?new BroadcastChannel('mc_live_agree'):null;
+document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+document.getElementById('sessCode').textContent='Session '+S.code;
+['c_name','c_biz','c_email','c_phone'].forEach(id=>{const el=document.getElementById(id);el.value=localStorage.getItem('mcl_'+id)||'';el.oninput=()=>{localStorage.setItem('mcl_'+id,el.value);document.getElementById('clientNameLine').textContent=el.id=='c_name'?(el.value||'as filled above'):document.getElementById('clientNameLine').textContent}});
+if(localStorage.getItem('mcl_c_name'))document.getElementById('clientNameLine').textContent=localStorage.getItem('mcl_c_name');
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function save(broadcast=true){localStorage.setItem(KEY,JSON.stringify(S));if(broadcast&&bc)bc.postMessage('sync')}
+if(bc)bc.onmessage=()=>{S=JSON.parse(localStorage.getItem(KEY));render()};
+window.addEventListener('storage',e=>{if(e.key===KEY){S=JSON.parse(e.newValue);render()}});
+async function sha(str){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function render(){['You','Client'].forEach(p=>{const s=S.sigs[p];const st=document.getElementById('st'+p);const line=document.getElementById('sig'+p);
+if(s){st.textContent=(p=='You'?'Owner':'Client')+' — ✓ Signed '+s.time;st.classList.add('done');line.classList.add('done');line.querySelector('.sigarea').innerHTML=s.kind=='draw'?`<img src="${s.data}" style="max-height:52px">`:`<span class="sigimg">${esc(s.data)}</span>`;document.getElementById('date'+p).textContent=s.date;document.getElementById('time'+p).textContent=s.time}});
+const both=S.sigs.You&&S.sigs.Client;document.getElementById('btnExport').disabled=!both;
+if(both&&S.hash){const seal=document.getElementById('seal');seal.className='sealbox';seal.innerHTML='🔒 <b>AGREEMENT EXECUTED</b> — Signed by both Parties in live session '+S.code+'<br><span style="font-size:12px">SHA-256 seal: '+S.hash.slice(0,32)+'…</span>';
+const pr=document.getElementById('proof');pr.classList.remove('hidden');pr.innerHTML='<b>Audit trail</b><div class="hash">'+S.audit.map(a=>esc(a.event)+' — '+esc(a.name)+' ('+esc(a.email)+') · '+a.time).join('<br>')+'<br>SHA-256: '+S.hash+'</div>'}}
+let curParty=null,sigMode='type';
+function openPanel(p){if(S.sigs[p])return;curParty=p;sigMode='type';['You','Client'].forEach(x=>document.getElementById('panel'+x).classList.add('hidden'));
+const m=document.getElementById('panel'+p);m.classList.remove('hidden');
+m.innerHTML=`<div class="signpanel"><b>Sign — ${p=='You'?'Service Provider (Owner)':'Client'}</b>
+<label style="display:block;margin-top:8px;font-size:13px">Full name</label><input id="sg_name" value="${p=='Client'?esc(document.getElementById('c_name').value):'Merugu Dinesh Kumar'}">
+<label style="font-size:13px">Email</label><input id="sg_email" value="${p=='Client'?esc(document.getElementById('c_email').value):''}" placeholder="signer@email.com">
+<div class="tabs"><button id="tabType" class="on" onclick="setMode('type')">Type</button><button id="tabDraw" onclick="setMode('draw')">Draw</button></div>
+<div id="typeBox"><input id="sg_typed" placeholder="Your name" style="font-family:'Brush Script MT','Segoe Script',cursive;font-size:26px"></div>
+<div id="drawBox" class="hidden"><canvas id="pad" width="440" height="170"></canvas><button onclick="clearPad()">Clear</button></div>
+<div style="display:flex;gap:10px;margin-top:12px"><button class="gold" onclick="doSign()">Sign Now</button><button onclick="closePanels()">Cancel</button></div></div>`;
+m.scrollIntoView({behavior:'smooth',block:'center'});initPad()}
+function setMode(m){sigMode=m;document.getElementById('tabType').classList.toggle('on',m=='type');document.getElementById('tabDraw').classList.toggle('on',m=='draw');document.getElementById('typeBox').classList.toggle('hidden',m!='type');document.getElementById('drawBox').classList.toggle('hidden',m!='draw');if(m=='draw')initPad()}
+function closePanels(){['You','Client'].forEach(x=>document.getElementById('panel'+x).classList.add('hidden'))}
+let drawing=false;function initPad(){const c=document.getElementById('pad');if(!c)return;const x=c.getContext('2d');x.lineWidth=2.5;x.lineCap='round';const pos=ev=>{const r=c.getBoundingClientRect();const p=ev.touches?ev.touches[0]:ev;return{x:(p.clientX-r.left)*(c.width/r.width),y:(p.clientY-r.top)*(c.height/r.height)}};c.onmousedown=c.ontouchstart=ev=>{drawing=true;const p=pos(ev);x.beginPath();x.moveTo(p.x,p.y)};c.onmousemove=c.ontouchmove=ev=>{if(!drawing)return;const p=pos(ev);x.lineTo(p.x,p.y);x.stroke()};c.onmouseup=c.ontouchend=()=>drawing=false}
+function clearPad(){const c=document.getElementById('pad');c.getContext('2d').clearRect(0,0,c.width,c.height)}
+async function doSign(){const name=document.getElementById('sg_name').value.trim();const email=document.getElementById('sg_email').value.trim();if(!name)return alert('Enter full name');
+let data,kind;if(sigMode=='type'){data=document.getElementById('sg_typed').value.trim()||name;kind='type'}else{data=document.getElementById('pad').toDataURL();kind='draw'}
+const now=new Date();S.sigs[curParty]={kind,data,by:name,date:now.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}),time:now.toLocaleTimeString('en-IN')};
+S.audit.push({event:'Signed live ('+kind+') as '+curParty,name,email,time:now.toLocaleString('en-IN')});
+if(S.sigs.You&&S.sigs.Client){S.hash=await sha(document.getElementById('doc').innerText+JSON.stringify(S.sigs))}
+save();closePanels();render()}
+function exportDoc(){closePanels();window.print()}
+function resetAll(){if(!confirm('Start a new live session? This clears both signatures on this device.'))return;localStorage.removeItem(KEY);['c_name','c_biz','c_email','c_phone'].forEach(id=>localStorage.removeItem('mcl_'+id));if(bc)bc.postMessage('sync');location.reload()}
+save(false);render();
+</script></body></html>
