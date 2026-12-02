@@ -39,7 +39,8 @@ button:disabled{opacity:.35;cursor:not-allowed}
 <div class="top"><div class="brand">MindCurator Studio</div><h1>Live Agreement Signing</h1><p>Both parties sign in this live session. Export unlocks only after both have signed.</p></div>
 <main>
 <div class="livebar noprint"><span><span class="dot"></span> <b>LIVE SESSION</b> · <span id="sessCode"></span></span>
-<span class="party" id="stYou">Owner — waiting to sign</span><span class="party" id="stClient">Client — waiting to sign</span></div>
+<span class="party" id="stYou">Owner — waiting to sign</span><span class="party" id="stClient">Client — waiting to sign</span><span class="party" id="netStat">connecting live…</span></div>
+<div class="livebar noprint" style="margin-top:-6px"><span style="font-size:13px">Send this exact link to the client — both phones join the same live session:</span><span class="hash" id="shareLink" style="flex:1;text-align:center"></span><button onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('shareLink').textContent);this.textContent='Copied ✓'">Copy Link</button></div>
 
 <div class="a4" id="doc">
 <h1>SERVICE AGREEMENT</h1><div class="rule"></div>
@@ -84,19 +85,27 @@ button:disabled{opacity:.35;cursor:not-allowed}
 <button id="btnExport" class="gold" disabled onclick="exportDoc()">⬇ Export / Print Signed Document</button>
 <button onclick="resetAll()">Start New Session</button>
 </div>
-<p class="center noprint" style="font-size:12px;opacity:.65">Export stays locked until BOTH parties sign. The exported / printed copy contains only the agreement — no buttons, no sign panels, no pop-ups.<br>Live sync: open this same link in a second tab/window and signatures appear there instantly as each party signs.</p>
+<p class="center noprint" style="font-size:12px;opacity:.65">Export stays locked until BOTH parties sign. The exported / printed copy contains only the agreement — no buttons, no sign panels, no pop-ups.<br>Live sync: hosted on GitHub Pages, signatures sync live between both phones through the session link above — when one party signs, it appears on the other phone instantly.</p>
 <div id="proof" class="proof hidden"></div>
 </main>
+<script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"></script>
 <script>
-const KEY='mc_live_agree_v1';
-let S=JSON.parse(localStorage.getItem(KEY)||'null')||{code:'MC-'+Math.random().toString(36).slice(2,7).toUpperCase(),sigs:{},audit:[]};
-const bc=('BroadcastChannel' in window)?new BroadcastChannel('mc_live_agree'):null;
+const _params=new URLSearchParams(location.search);let _code=_params.get('s')||localStorage.getItem('mc_live_code')||('MC-'+Math.random().toString(36).slice(2,7).toUpperCase());localStorage.setItem('mc_live_code',_code);
+const KEY='mc_live_agree_'+_code;
+let S=JSON.parse(localStorage.getItem(KEY)||'null')||{code:_code,sigs:{},audit:[],fields:{}};
+const bc=('BroadcastChannel' in window)?new BroadcastChannel('mc_live_agree_'+_code):null;
+let mq=null;try{mq=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{clientId:'mc-'+_code+'-'+Math.random().toString(36).slice(2,8),clean:true,reconnectPeriod:3000});
+mq.on('connect',()=>{mq.subscribe('mc/agree/'+_code);document.getElementById('netStat').textContent='🟢 Live — connected';publish()});
+mq.on('message',(t,payload)=>{try{const incoming=JSON.parse(payload.toString());if(!incoming||incoming.code!==_code)return;let changed=false;['You','Client'].forEach(k=>{if(incoming.sigs&&incoming.sigs[k]&&!S.sigs[k]){S.sigs[k]=incoming.sigs[k];changed=true}});if(incoming.audit&&incoming.audit.length>S.audit.length){S.audit=incoming.audit;changed=true}if(incoming.hash&&!S.hash){S.hash=incoming.hash;changed=true}if(incoming.fields){S.fields=incoming.fields;['c_name','c_biz','c_email','c_phone'].forEach(id=>{const v=incoming.fields[id];if(v&&document.getElementById(id).value!==v){document.getElementById(id).value=v;localStorage.setItem('mcl_'+id,v)}});if(incoming.fields.c_name)document.getElementById('clientNameLine').textContent=incoming.fields.c_name}if(changed){localStorage.setItem(KEY,JSON.stringify(S));render()}}catch(e){}});
+mq.on('error',()=>{document.getElementById('netStat').textContent='Live relay reconnecting…'})}catch(e){}
+function publish(){if(mq&&mq.connected){S.fields={};['c_name','c_biz','c_email','c_phone'].forEach(id=>S.fields[id]=document.getElementById(id).value);mq.publish('mc/agree/'+_code,JSON.stringify(S),{retain:true})}}
+document.getElementById('shareLink').textContent=location.origin+location.pathname+'?s='+_code;
 document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
 document.getElementById('sessCode').textContent='Session '+S.code;
-['c_name','c_biz','c_email','c_phone'].forEach(id=>{const el=document.getElementById(id);el.value=localStorage.getItem('mcl_'+id)||'';el.oninput=()=>{localStorage.setItem('mcl_'+id,el.value);document.getElementById('clientNameLine').textContent=el.id=='c_name'?(el.value||'as filled above'):document.getElementById('clientNameLine').textContent}});
+['c_name','c_biz','c_email','c_phone'].forEach(id=>{const el=document.getElementById(id);el.value=localStorage.getItem('mcl_'+id)||'';el.oninput=()=>{localStorage.setItem('mcl_'+id,el.value);if(el.id=='c_name')document.getElementById('clientNameLine').textContent=el.value||'as filled above';publish()}});
 if(localStorage.getItem('mcl_c_name'))document.getElementById('clientNameLine').textContent=localStorage.getItem('mcl_c_name');
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-function save(broadcast=true){localStorage.setItem(KEY,JSON.stringify(S));if(broadcast&&bc)bc.postMessage('sync')}
+function save(broadcast=true){localStorage.setItem(KEY,JSON.stringify(S));if(broadcast&&bc)bc.postMessage('sync');if(broadcast)publish()}
 if(bc)bc.onmessage=()=>{S=JSON.parse(localStorage.getItem(KEY));render()};
 window.addEventListener('storage',e=>{if(e.key===KEY){S=JSON.parse(e.newValue);render()}});
 async function sha(str){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
